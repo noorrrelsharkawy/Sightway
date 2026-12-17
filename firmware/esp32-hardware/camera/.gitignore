@@ -1,0 +1,11 @@
+.pio/
+*.local.h
+*.pem
+*.key
+*.bin
+*.elf
+*.log
+*.env
+__pycache__/
+.DS_Store
+.vscode/
