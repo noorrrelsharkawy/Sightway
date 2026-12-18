@@ -46,3 +46,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Sightway local configuration and signing
+*.p12
+*.keystore
+*.jks
+*.pem
+request.header
+Camera.local.h
+**/key.properties

@@ -1,21 +1,20 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'app.dart';
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await requestBluetoothPermissions();
-  runApp(const BlindStickApp());
-}
-Future<void> requestBluetoothPermissions() async {
-  final permissions = await [
-    Permission.bluetoothScan,
-    Permission.bluetoothConnect,
-    Permission.locationWhenInUse,
-  ].request();
-  final denied = permissions.values.any(
-    (status) => status.isDenied || status.isPermanentlyDenied,
+
+import 'screens/home_screen.dart';
+import 'screens/style.dart';
+
+void main() => runApp(const Sightway());
+
+class Sightway extends StatelessWidget {
+  const Sightway({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Sightway',
+    debugShowCheckedModeBanner: false,
+    locale: const Locale('en', 'US'),
+    supportedLocales: const [Locale('en', 'US')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    theme: sightwayTheme(),
+    home: const Home(),
   );
-  if (denied) {
-    debugPrint('Some Bluetooth permissions were not granted.');
-  }
 }

@@ -1,49 +1,53 @@
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id("org.jetbrains.kotlin.android")
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val signingFile = System.getenv("SIGHTWAY_KEYSTORE")
 android {
-    namespace = "com.example.blind_stick_app_new"
+    namespace = "org.sightway.companion"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.blind_stick_app_new"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        applicationId = "org.sightway.companion"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
-
+    // An ARM64-only Flutter build should not advertise other ABIs from the ONNX AAR.
+    if (providers.gradleProperty("target-platform").orNull == "android-arm64") {
+        packaging {
+            jniLibs.excludes.addAll(setOf("**/armeabi-v7a/*.so", "**/x86_64/*.so", "**/x86/*.so"))
+        }
+    }
+    if (signingFile != null) {
+        signingConfigs {
+            create("sightway") {
+                storeFile = file(signingFile)
+                storePassword = System.getenv("SIGHTWAY_PASSWORD")
+                keyAlias = "sightway"
+                keyPassword = storePassword
+            }
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (signingFile != null) signingConfig = signingConfigs.getByName("sightway")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }
 
 kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
+    compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 }
 }
-
-flutter {
-    source = "../.."
+dependencies {
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
 }
+flutter { source = "../.." }

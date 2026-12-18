@@ -30,10 +30,10 @@
         android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
-        android:usesCleartextTraffic="true"
-        android:label="blind_stick_app_new"
+        android:usesCleartextTraffic="false" android:allowBackup="false" android:supportsRtl="true"
+        android:label="Sightway"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@drawable/sightway">
 
         <activity
             android:name=".MainActivity"
@@ -63,6 +63,7 @@
     </application>
 
     <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />
